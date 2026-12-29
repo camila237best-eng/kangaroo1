@@ -1,0 +1,63 @@
+# ============================================================================
+#  config.txt - exemple de fichier de configuration pour kangaroo
+#
+#  Usage : ./kangaroo -config config.txt
+#          (un flag tape en plus sur la ligne de commande ecrase la meme
+#          valeur lue ici : -config fournit des DEFAUTS, pas des valeurs figees)
+#
+#  Format :
+#    - une ligne = un flag, ecrit exactement comme en ligne de commande (tiret
+#      inclus) : copier-coller direct depuis un historique de shell ;
+#    - "#" jusqu'a la fin de la ligne = commentaire ; lignes vides ignorees ;
+#    - un flag SANS valeur (-nosym, -tame, -mix...) reste seul sur sa ligne ;
+#    - un flag AVEC valeur : le reste de la ligne est pris tel quel comme
+#      valeur (jamais redecoupe) -> pas besoin de guillemets, meme pour un
+#      chemin de fichier contenant des espaces.
+#
+#  Voir README.md pour le detail du flux generation -> fusion -> resolution
+#  sur plusieurs machines.
+# ============================================================================
+
+
+# ============================================================================
+#  SECTION PARTAGEE - identique sur TOUTES les machines du cluster, du debut
+#  a la fin de la campagne. Ne JAMAIS la faire diverger d'une machine a
+#  l'autre : -dp en particulier doit rester fixe explicitement (voir README),
+#  sinon la fusion des fichiers tame sera refusee (masques DP differents).
+# ============================================================================
+
+# Intervalle de recherche (choisir UNE des trois lignes suivantes) :
+-bb 256
+# -r 8000000000000000000000000000000000000000000000000000000000000000:ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff
+# -prefix 11111111111111111111111111111:116        # si les bits de poids FORT de la cle sont connus
+
+# Bits de poids FAIBLE connus (reduit le temps de calcul, voir README) :
+# -lsb 22222222222222222222222222222:116
+
+# Points distingues : FIXE, jamais en mode "auto" (auto = -dp absent) des que
+# plusieurs machines doivent partager leurs fichiers tame entre elles.
+-dp 24
+
+
+# ============================================================================
+#  CIBLE
+# ============================================================================
+-pub 032f6f61653bada04478f791d0059e1ce259522ce937ec533bde68ec1773ab6638
+
+
+# ============================================================================
+#  MODE - decommenter UNE SEULE des trois sections ci-dessous selon l'etape
+#  en cours. Le reste du fichier (intervalle, -dp, cible) ne change pas.
+# ============================================================================
+
+# ---- 1) GENERATION (sur chaque machine du cluster) ------------------------
+-s part1.dat
+-duree 3600
+# -part 1:16                                       # cette machine est la 1ere sur 16
+
+# ---- 2) FUSION (sur la machine coordinatrice, une fois les part*.dat recuperes) ----
+# -mergetame all.dat
+# -mergedir ./collecte/
+
+# ---- 3) RESOLUTION FINALE (apres fusion) -----------------------------------
+# -ss all.dat
